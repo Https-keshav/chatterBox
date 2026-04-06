@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Error <%= status %> — ChatterBox</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="auth-page">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="logo-icon">⚠️</div>
+      <h1>Error <%= status %></h1>
+    </div>
+    <p class="auth-subtitle"><%= message %></p>
+    <a href="/chat" class="btn btn-primary" style="display:inline-block;margin-top:1rem;text-decoration:none;text-align:center;">
+      Go Home
+    </a>
+  </div>
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChatterBox</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="chat-page">
+  <div class="app-container">
+
+    <!-- ── SIDEBAR ──────────────────────────────────────────────── -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-brand">
+          <span class="logo-icon-sm">💬</span>
+          <h2>ChatterBox</h2>
+        </div>
+        <div class="sidebar-user">
+          <div class="avatar"><%= user.username[0].toUpperCase() %></div>
+          <span class="sidebar-username"><%= user.username %></span>
+          <form action="/auth/logout" method="POST" class="logout-form">
+            <button type="submit" class="btn-icon" title="Logout">⏻</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Search -->
+      <div class="search-wrapper">
+        <input type="text" id="search-input" placeholder="Search users..."
+               autocomplete="off">
+        <div id="search-results" class="search-results hidden"></div>
+      </div>
+
+      <!-- Conversation list -->
+      <div id="conversation-list" class="conversation-list">
+        <% conversations.forEach(conv => { %>
+          <div class="conv-item" data-conv-id="<%= conv.id %>"
+               data-user-id="<%= conv.partner_id || '' %>"
+               onclick="openConversation('<%= conv.id %>')">
+            <div class="conv-avatar">
+              <span><%= (conv.display_name || 'C')[0].toUpperCase() %></span>
+              <% if (!conv.is_group && conv.partner_id) { %>
+                <span class="status-dot <%= conv.partner_online ? 'online' : '' %>"></span>
+              <% } %>
+            </div>
+            <div class="conv-info">
+              <div class="conv-top">
+                <span class="conv-name"><%= conv.display_name || 'Chat' %></span>
+                <% if (conv.last_message_at) { %>
+                  <span class="conv-time">
+                    <%= new Date(conv.last_message_at).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) %>
+                  </span>
+                <% } %>
+              </div>
+              <div class="conv-bottom">
+                <span class="conv-preview">
+                  <% if (conv.last_message) { %>
+                    <span class="conv-sender"><%= conv.last_sender %>:</span>
+                    <%= conv.last_message.substring(0, 40) %><%= conv.last_message.length > 40 ? '...' : '' %>
+                  <% } else { %>
+                    No messages yet
+                  <% } %>
+                </span>
+                <% if (parseInt(conv.unread_count) > 0) { %>
+                  <span class="unread-badge"><%= conv.unread_count %></span>
+                <% } %>
+              </div>
+            </div>
+          </div>
+        <% }); %>
+      </div>
+    </aside>
+
+    <!-- ── MAIN CHAT AREA ───────────────────────────────────────── -->
+    <main class="chat-main">
+
+      <!-- Empty state -->
+      <div id="empty-state" class="empty-state">
+        <div class="empty-icon">💬</div>
+        <h3>Welcome to ChatterBox</h3>
+        <p>Select a conversation or search for a user to start chatting</p>
+      </div>
+
+      <!-- Chat area (hidden until conversation selected) -->
+      <div id="chat-area" class="chat-area hidden">
+        <div class="chat-header">
+          <div class="chat-header-info">
+            <h3 id="chat-title">Chat</h3>
+            <span id="typing-indicator" class="typing-indicator"></span>
+          </div>
+        </div>
+
+        <div id="messages-container" class="messages-container"></div>
+
+        <div class="message-input-area">
+          <input type="text" id="message-input" placeholder="Type a message..."
+                 autocomplete="off">
+          <button id="send-btn" class="btn btn-send" title="Send">➤</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Socket.IO client — served automatically by Socket.IO server -->
+  <script src="/socket.io/socket.io.js"></script>
+
+  <!-- Pass server-rendered data to JS safely -->
+  <script>
+    window.APP = {
+      currentUser: <%- JSON.stringify({ id: user.id, username: user.username }) %>
+    };
+  </script>
+
+  <!-- Our client code -->
+  <script src="/js/socket-client.js"></script>
+</body>
+</html>
